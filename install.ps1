@@ -1,8 +1,8 @@
 # One-line install for the rqq CLI (Windows, PowerShell).
-#   irm https://raw.githubusercontent.com/Zynoo71/quant/main/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/Zynoo71/rqq-cli/main/install.ps1 | iex
 $ErrorActionPreference = "Stop"
 
-$Repo = "git+https://github.com/Zynoo71/quant.git"
+$Repo = "git+https://github.com/Zynoo71/rqq-cli.git"
 
 # 1. Ensure uv is installed (it also fetches a suitable Python).
 if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
@@ -12,8 +12,9 @@ if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
 }
 
 # 2. Install the rqq CLI with the data extra as a global tool.
-Write-Host "==> Installing rqq (rqsdk-quant[data])..."
-uv tool install --force "rqsdk-quant[data] @ $Repo"
+try { uv tool uninstall rqsdk-quant 2>$null | Out-Null } catch {}
+Write-Host "==> Installing rqq (rqq-cli[data])..."
+uv tool install --force "rqq-cli[data] @ $Repo"
 uv tool update-shell
 
 Write-Host ""

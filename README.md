@@ -1,6 +1,6 @@
-# rqsdk_quant
+# rqq-cli
 
-> 面向米筐 RQData 的量化数据 CLI —— 一个稳定的 `rqq` 命令入口，让人和外部 LLM/自动化系统都能稳定取数。**每个命令对应一次原子 RQData 调用**，按官方模块组织；不做数据聚合。因子、回测、交易为后续。
+> 面向米筐 RQData 的数据命令行工具 —— 一个稳定的 `rqq` 命令入口，让人和外部 LLM/自动化系统都能稳定取数。**每个命令对应一次原子 RQData 调用**，按官方模块组织；不做数据聚合、策略、回测或交易。
 
 ## 特性
 
@@ -16,13 +16,13 @@
 Linux / macOS：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Zynoo71/quant/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/Zynoo71/rqq-cli/main/install.sh | sh
 ```
 
 Windows（PowerShell）：
 
 ```powershell
-irm https://raw.githubusercontent.com/Zynoo71/quant/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/Zynoo71/rqq-cli/main/install.ps1 | iex
 ```
 
 脚本自动装 uv + 合适的 Python + 全局 `rqq` 命令。装完**新开一个终端**让 `rqq` 上 PATH。
@@ -33,13 +33,20 @@ irm https://raw.githubusercontent.com/Zynoo71/quant/main/install.ps1 | iex
 # 没有 uv 先装：curl -LsSf https://astral.sh/uv/install.sh | sh （Windows 见上面的 ps1）
 
 # A) 全局命令（含取数）
-uv tool install "rqsdk-quant[data] @ git+https://github.com/Zynoo71/quant.git"
+uv tool install "rqq-cli[data] @ git+https://github.com/Zynoo71/rqq-cli.git"
 
 # B) 仓库开发模式（改代码即时生效）
-git clone https://github.com/Zynoo71/quant.git && cd quant && uv sync --extra data
+git clone https://github.com/Zynoo71/rqq-cli.git && cd rqq-cli && uv sync --extra data
 ```
 
 只跑元数据、不取数：省掉 `[data]` / `--extra data` 即可（核心零运行依赖）。`data` extra 是 rqdatac + pandas，全 wheel，干净安装、无需任何 build 参数。
+
+从旧的 `rqsdk-quant` 升级时先移除旧工具；`~/.rqq` 中的 License 配置无需迁移：
+
+```bash
+uv tool uninstall rqsdk-quant
+uv tool install "rqq-cli[data] @ git+https://github.com/Zynoo71/rqq-cli.git"
+```
 
 ## 配置 License
 
@@ -100,11 +107,11 @@ alternative-data  另类数据       consensus-price / consensus-indicator / cur
 
 ```bash
 # uv tool 装的（全局 / 一键）
-uv tool uninstall rqsdk-quant
+uv tool uninstall rqq-cli
 rm -rf ~/.rqq                        # license 配置；Windows: Remove-Item -Recurse -Force $HOME\.rqq
 
 # 仓库 / 开发模式装的：删目录即可
-rm -rf quant ~/.rqq
+rm -rf rqq-cli ~/.rqq
 ```
 
 （可选）这台机器不再用 uv：`uv python uninstall --all && uv cache clean && uv self uninstall`。
@@ -116,4 +123,4 @@ rm -rf quant ~/.rqq
 
 ## 免责声明
 
-仅用于数据获取与量化研究流程，不构成任何投资建议。
+仅用于数据获取与研究流程，不构成任何投资建议。

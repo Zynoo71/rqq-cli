@@ -3,9 +3,9 @@ requires = ["hatchling>=1.26"]
 build-backend = "hatchling.build"
 
 [project]
-name = "rqsdk-quant"
-version = "0.2.2"
-description = "CLI and research tooling for Ricequant RQSDK based quant data workflows."
+name = "rqq-cli"
+version = "0.3.0"
+description = "A stable command-line interface for Ricequant RQData."
 readme = "README.md"
 requires-python = ">=3.10,<3.13"
 dependencies = []
@@ -16,7 +16,6 @@ data = [
   "rqdatac-fund>=1.0.43,<1.1",
   "pandas>=2.0",
 ]
-rqsdk = []
 
 [dependency-groups]
 dev = [
@@ -24,7 +23,7 @@ dev = [
 ]
 
 [project.scripts]
-rqq = "rqsdk_quant.cli:main"
+rqq = "rqq_cli.cli:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/rqsdk_quant"]
+packages = ["src/rqq_cli"]

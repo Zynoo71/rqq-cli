@@ -1,9 +1,9 @@
 #!/bin/sh
 # One-line install for the rqq CLI (Linux / macOS).
-#   curl -fsSL https://raw.githubusercontent.com/Zynoo71/quant/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/Zynoo71/rqq-cli/main/install.sh | sh
 set -e
 
-REPO="git+https://github.com/Zynoo71/quant.git"
+REPO="git+https://github.com/Zynoo71/rqq-cli.git"
 
 # 1. Ensure uv is installed (it also fetches a suitable Python).
 if ! command -v uv >/dev/null 2>&1; then
@@ -13,8 +13,9 @@ fi
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 
 # 2. Install the rqq CLI with the data extra as a global tool.
-echo "==> Installing rqq (rqsdk-quant[data])..."
-uv tool install --force "rqsdk-quant[data] @ ${REPO}"
+uv tool uninstall rqsdk-quant >/dev/null 2>&1 || true
+echo "==> Installing rqq (rqq-cli[data])..."
+uv tool install --force "rqq-cli[data] @ ${REPO}"
 uv tool update-shell >/dev/null 2>&1 || true
 
 cat <<'EOF'

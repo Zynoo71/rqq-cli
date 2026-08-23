@@ -136,7 +136,7 @@ def build_cases() -> list[Case]:
 def run_case(case: Case) -> dict[str, Any]:
     if case.output_path.exists():
         case.output_path.unlink()
-    cmd = [sys.executable, "-m", "rqsdk_quant", *case.args, "--format", "json", "--output", str(case.output_path)]
+    cmd = [sys.executable, "-m", "rqq_cli", *case.args, "--format", "json", "--output", str(case.output_path)]
     completed = subprocess.run(cmd, cwd=ROOT, text=True, capture_output=True, timeout=90)
     summary = summarize_output(case.output_path) if completed.returncode == 0 and case.output_path.exists() else {"type": "no-output"}
     return {

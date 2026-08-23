@@ -1,7 +1,7 @@
 ---
 name: rqq-data
 description: >-
-  Fetch Chinese-market quant data through the `rqq` CLI (a stable wrapper over
+  Fetch Chinese-market data through the `rqq` CLI (a stable wrapper over
   Ricequant RQData). Every command is one atomic RQData call, organized by
   RQData's official modules: A股 (prices, ticks, PIT financials, shares/dividends,
   ST/suspension, capital flows 北上资金/陆股通, 两融, 龙虎榜, 大宗交易, 公告/调研),
@@ -15,7 +15,7 @@ description: >-
   期货主力, 可转债 — or RQData data generally, even if they never say "rqq" or
   "RQData" (e.g. "取一下 600519 的行情", "看看贵州茅台的 PIT 财务", "沪深300 的成分股权重",
   "螺纹钢主力合约", "最近北上资金流向"). Do NOT use for non-Chinese markets, for
-  backtesting / factor-strategy / live trading (not built yet), or when the user
+  backtesting / factor-strategy / live trading (out of scope), or when the user
   only wants analysis on data they already have.
 ---
 
@@ -30,7 +30,7 @@ data. It does not do factors-as-strategy, backtesting, or trading.
 ## How to invoke
 
 Use `rqq …` if it is installed as a global tool (`uv tool install`), or
-`uv run rqq …` from inside the `rqsdk_quant` repo. The examples below write `rqq`;
+`uv run rqq …` from inside the `rqq-cli` repo. The examples below write `rqq`;
 substitute `uv run rqq` if a bare `rqq` is not found.
 
 ## Step 1 — discover the catalog before guessing
@@ -106,7 +106,7 @@ minute data unless the user explicitly asks and accepts the cost.
   financials, equity actions, fund flows (北上/两融/龙虎榜/大宗), factors & risk
   exposures, index components/weights, ETF & fund holdings/NAV, 可转债, 期货, 期权,
   一致预期 (含研报标题/分析师/机构/摘要), 宏观/货币市场, 概念/新闻.
-- **Can't (yet)**: factor-strategy scoring, backtesting, live trading, and
+- **Out of scope**: factor-strategy scoring, backtesting, live trading, and
   multi-source aggregation/composition (removed by design). If asked, say it's
   out of scope for this tool.
 - **Partly covered — analyst research**: there is **no full 研报全文/PDF library**,

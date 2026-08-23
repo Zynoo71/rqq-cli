@@ -6,15 +6,27 @@ import types
 
 import pytest
 
-from rqsdk_quant.cli import main
+from rqq_cli.cli import main
 
 
 @pytest.fixture(autouse=True)
 def _isolate_license(monkeypatch, tmp_path):
     """Keep tests off the real ~/.rqq/credentials; each test starts with no stored license."""
-    import rqsdk_quant.rqdata_client as rc
+    import rqq_cli.rqdata_client as rc
 
     monkeypatch.setattr(rc, "LICENSE_PATH", tmp_path / "no-credentials")
+
+
+def test_distribution_identity_and_cli_version(capsys):
+    from importlib.metadata import version
+
+    import rqq_cli
+
+    assert rqq_cli.__version__ == version("rqq-cli")
+    with pytest.raises(SystemExit) as exc:
+        main(["--version"])
+    assert exc.value.code == 0
+    assert capsys.readouterr().out.strip() == f"rqq {rqq_cli.__version__}"
 
 
 # --------------------------------------------------------------------------- #
@@ -22,7 +34,7 @@ def _isolate_license(monkeypatch, tmp_path):
 # --------------------------------------------------------------------------- #
 
 def test_catalog_is_atomic_and_well_formed():
-    from rqsdk_quant.datasets import DATASETS, MODULES
+    from rqq_cli.datasets import DATASETS, MODULES
 
     assert len(DATASETS) > 200
     for name, spec in DATASETS.items():
@@ -33,7 +45,7 @@ def test_catalog_is_atomic_and_well_formed():
 
 
 def test_build_kwargs_derives_required_list_and_bool():
-    from rqsdk_quant.datasets import build_dataset_kwargs, get_dataset
+    from rqq_cli.datasets import build_dataset_kwargs, get_dataset
 
     spec = get_dataset("price")
     kwargs = build_dataset_kwargs(spec, {"ids": "000001.XSHE,600000.XSHG", "fields": "open,close", "skip_suspended": "true"})
@@ -44,7 +56,7 @@ def test_build_kwargs_derives_required_list_and_bool():
 
 
 def test_build_kwargs_single_id_dataset_unwraps_to_scalar():
-    from rqsdk_quant.datasets import build_dataset_kwargs, get_dataset
+    from rqq_cli.datasets import build_dataset_kwargs, get_dataset
 
     # get_ticks takes a singular order_book_id; a comma list collapses to the first.
     kwargs = build_dataset_kwargs(get_dataset("ticks"), {"ids": "000001.XSHE"})
@@ -52,7 +64,7 @@ def test_build_kwargs_single_id_dataset_unwraps_to_scalar():
 
 
 def test_build_kwargs_maps_underlying_and_omits_expect_df():
-    from rqsdk_quant.datasets import build_dataset_kwargs, get_dataset
+    from rqq_cli.datasets import build_dataset_kwargs, get_dataset
 
     spec = get_dataset("futures-dominant")
     kwargs = build_dataset_kwargs(spec, {"underlying": "AG"})
@@ -60,8 +72,8 @@ def test_build_kwargs_maps_underlying_and_omits_expect_df():
 
 
 def test_build_kwargs_reports_all_missing_required():
-    from rqsdk_quant.datasets import build_dataset_kwargs, get_dataset
-    from rqsdk_quant.errors import CliError
+    from rqq_cli.datasets import build_dataset_kwargs, get_dataset
+    from rqq_cli.errors import CliError
 
     with pytest.raises(CliError) as exc:
         build_dataset_kwargs(get_dataset("financials-pit"), {"ids": "000001.XSHE"})
@@ -74,7 +86,7 @@ def test_build_kwargs_reports_all_missing_required():
 
 def test_reference_builds_offline_and_groups_by_module():
     # reference.py must not import rqdatac.
-    import rqsdk_quant.reference as reference
+    import rqq_cli.reference as reference
 
     ref = reference.build_help_reference()
     slugs = {m["slug"] for m in ref["modules"]}
@@ -123,7 +135,7 @@ def test_data_describe_markdown_renders_example_and_params(capsys):
 
 
 def test_every_dataset_has_example_and_param_descriptions():
-    from rqsdk_quant.datasets import DATASETS, describe_dataset, param_description
+    from rqq_cli.datasets import DATASETS, describe_dataset, param_description
 
     non_stock = {"fund-mod", "convertible-mod", "options-mod", "futures-mod", "indices-mod"}
     for name, spec in DATASETS.items():
@@ -144,16 +156,16 @@ def test_every_dataset_has_example_and_param_descriptions():
 
 
 def test_flag_params_stay_in_sync_with_cli():
-    from rqsdk_quant.cli import KNOWN_FLAG_DESTS
-    from rqsdk_quant.datasets import FLAG_PARAMS
+    from rqq_cli.cli import KNOWN_FLAG_DESTS
+    from rqq_cli.datasets import FLAG_PARAMS
 
     assert set(KNOWN_FLAG_DESTS) == set(FLAG_PARAMS)  # drift guard for build_example
 
 
 def test_every_example_is_parseable_no_fake_flags():
     import shlex
-    from rqsdk_quant.cli import build_parser
-    from rqsdk_quant.datasets import DATASETS, build_example
+    from rqq_cli.cli import build_parser
+    from rqq_cli.datasets import DATASETS, build_example
 
     parser = build_parser()
     for name in DATASETS:
@@ -313,8 +325,8 @@ def test_fetch_unknown_dataset_reported_before_init(monkeypatch, capsys):
 
 
 def test_unknown_dataset_suggests_close_match():
-    from rqsdk_quant.datasets import get_dataset
-    from rqsdk_quant.errors import CliError
+    from rqq_cli.datasets import get_dataset
+    from rqq_cli.errors import CliError
 
     with pytest.raises(CliError) as exc:
         get_dataset("fund_nav")           # underscore typo for fund-nav
@@ -373,7 +385,7 @@ def _mock_rqdatac_for_license(monkeypatch, captured):
 
 
 def test_license_set_stores_license_key(monkeypatch, tmp_path, capsys):
-    import rqsdk_quant.rqdata_client as rc
+    import rqq_cli.rqdata_client as rc
 
     monkeypatch.setattr(rc, "LICENSE_PATH", tmp_path / "credentials")
     captured = {}
@@ -388,7 +400,7 @@ def test_license_set_stores_license_key(monkeypatch, tmp_path, capsys):
 
 
 def test_license_set_account_password_uri(monkeypatch, tmp_path):
-    import rqsdk_quant.rqdata_client as rc
+    import rqq_cli.rqdata_client as rc
 
     monkeypatch.setattr(rc, "LICENSE_PATH", tmp_path / "credentials")
     _mock_rqdatac_for_license(monkeypatch, {})
@@ -398,7 +410,7 @@ def test_license_set_account_password_uri(monkeypatch, tmp_path):
 
 
 def test_license_set_validation_failure_does_not_save(monkeypatch, tmp_path, capsys):
-    import rqsdk_quant.rqdata_client as rc
+    import rqq_cli.rqdata_client as rc
 
     monkeypatch.setattr(rc, "LICENSE_PATH", tmp_path / "credentials")
 
@@ -416,7 +428,7 @@ def test_license_set_validation_failure_does_not_save(monkeypatch, tmp_path, cap
 
 
 def test_data_fetch_uses_stored_license(monkeypatch, tmp_path):
-    import rqsdk_quant.rqdata_client as rc
+    import rqq_cli.rqdata_client as rc
 
     cred_file = tmp_path / "credentials"
     cred_file.write_text("tcp://license:STORED@rqdatad-pro.ricequant.com:16011\n")
@@ -463,7 +475,7 @@ def test_fetch_subcommand_help_is_detailed_and_points_to_describe(capsys):
 def test_every_parser_uses_cjk_help_formatter():
     import argparse
 
-    from rqsdk_quant.cli import _HelpFormatter, build_parser
+    from rqq_cli.cli import _HelpFormatter, build_parser
 
     def walk(parser, path):
         assert parser.formatter_class is _HelpFormatter, f"{path} lost the CJK-aware formatter"
@@ -513,7 +525,7 @@ def test_data_help_alias_matches_top_level_help(capsys):
 def test_force_utf8_io_corrects_non_utf8_stdout(monkeypatch):
     import io
 
-    import rqsdk_quant.cli as climod
+    import rqq_cli.cli as climod
 
     buf = io.BytesIO()
     monkeypatch.setattr(sys, "stdout", io.TextIOWrapper(buf, encoding="gbk"))  # emulate Windows redirect

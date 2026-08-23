@@ -14,8 +14,8 @@ from __future__ import annotations
 
 import sys
 
-from rqsdk_quant.datasets import DATASETS, build_dataset_kwargs, sample_value
-from rqsdk_quant.rqdata_client import _resolve_attr, init_rqdatac
+from rqq_cli.datasets import DATASETS, build_dataset_kwargs, sample_value
+from rqq_cli.rqdata_client import _resolve_attr, init_rqdatac
 
 STOCK, INDEX, ETF, FUND = "000001.XSHE", "000300.XSHG", "510300.XSHG", "000003"
 OPT_UNDERLYING, SPOT = "510050.XSHG", "AG999.SGEX"

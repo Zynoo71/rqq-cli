@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A CLI (`rqq`) over Ricequant's RQData for quant research. The goal is a single, stable command entry point that humans and external LLMs/automation can call to fetch market data. **Every command is one atomic rqdatac call** — one CLI dataset maps to exactly one RQData function — organized by RQData's official module taxonomy. There is deliberately **no aggregation/composition layer** (an earlier scenario/business-table layer was removed). Factors-as-strategy, backtesting, and trading are future work.
+A CLI (`rqq`) over Ricequant's RQData. The goal is a single, stable command entry point that humans and external LLMs/automation can call to fetch market data. **Every command is one atomic rqdatac call** — one CLI dataset maps to exactly one RQData function — organized by RQData's official module taxonomy. There is deliberately **no aggregation/composition layer** (an earlier scenario/business-table layer was removed). Analysis, strategies, backtesting, and trading are out of scope and belong in a separate project.
 
 ## Commands
 
@@ -22,7 +22,7 @@ uv sync --extra data                    # everything needed to fetch data
 uv run rqq license -l "<license_key>"   # validate + store the license under ~/.rqq
 ```
 
-The CLI does not use `rqsdk` at all (license handling is native). There is a leftover empty `rqsdk = []` extra that `uv` can't delete on its own; it is harmless.
+The CLI does not use `rqsdk` at all; license handling is native.
 
 There is no linter/formatter configured. Set `RQQ_DEBUG=1` to make the CLI re-raise full tracebacks instead of printing a one-line error.
 
