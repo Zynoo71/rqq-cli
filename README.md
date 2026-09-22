@@ -1,5 +1,7 @@
 # rqq-cli
 
+<p align="center"><img src="assets/banner.png" alt="rqq-cli" width="100%"></p>
+
 > 面向米筐 RQData 的数据命令行工具 —— 一个稳定的 `rqq` 命令入口，让人和外部 LLM/自动化系统都能稳定取数。**每个命令对应一次原子 RQData 调用**，按官方模块组织；不做数据聚合、策略、回测或交易。
 
 ## 特性
