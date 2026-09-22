@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Any
 
 from . import __version__
-from .datasets import DATASETS, MODULES, build_example
+from .datasets import DATASETS, MODULES, build_example, param_usage
 
 
 # Curated list of the data-layer verbs. Kept here (not auto-extracted from
@@ -88,8 +88,8 @@ def _dataset_row(name: str) -> dict[str, Any]:
     return {
         "name": spec.name,
         "function": spec.function,
-        "required": list(spec.required),
-        "optional": optional,
+        "required": [param_usage(param) for param in spec.required],
+        "optional": [param_usage(param) for param in optional],
         "description": spec.description,
         "example": build_example(spec),
     }

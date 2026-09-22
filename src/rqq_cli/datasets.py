@@ -276,7 +276,7 @@ _DISCOVERY_HINT: dict[str, str] = {
 
 def describe_dataset(name: str) -> dict[str, Any]:
     spec = get_dataset(name)
-    note = "未列出的 rqdatac 参数可用 --param KEY=VALUE 或 --params '<json>' 传入；多值参数用空格或逗号分隔。"
+    note = "`--param name=…` 形式的参数没有专用 flag，用 --param KEY=VALUE（可重复）或 --params '<json>' 传入；多值参数用空格或逗号分隔。"
     finder = _DISCOVERY_HINT.get(spec.category)
     if finder and "ids" in spec.param_map:
         note += f" 合约代码会到期，示例仅示形，先用 {finder} 查在市代码。"
@@ -307,7 +307,7 @@ def _param_kind(spec: DatasetSpec, public: str) -> str:
 
 def _param_row(spec: DatasetSpec, public: str) -> dict[str, Any]:
     return {
-        "param": "--" + public.replace("_", "-"),
+        "param": param_usage(public),
         "required": public in spec.required,
         "kind": _param_kind(spec, public),
         "说明": param_description(public),
@@ -326,6 +326,13 @@ FLAG_PARAMS: frozenset[str] = frozenset({
     "fiscal_year", "report_range", "start_rank", "end_rank", "skip_suspended",
     "adjusted", "is_total", "return_create_tm", "expect_df",
 })
+
+
+def param_usage(public: str) -> str:
+    """How a param is passed on the CLI: its own flag, or the --param escape hatch."""
+    if public in FLAG_PARAMS:
+        return "--" + public.replace("_", "-")
+    return f"--param {public}=…"
 
 # Representative id sample per module, so a synthesized example shows the *right
 # shape* of id for the dataset — not a stock code for a fund/期权/可转债 dataset.

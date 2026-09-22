@@ -23,7 +23,7 @@ description: >-
 
 `rqq` is a single, stable command entry point over Ricequant's RQData. **Every
 command is one atomic RQData call** — one CLI dataset maps to exactly one rqdatac
-function — and the ~200 datasets are organized by RQData's official module
+function — and the 200+ datasets are organized by RQData's official module
 taxonomy. There is no aggregation/composition layer: this skill fetches atomic
 data. It does not do factors-as-strategy, backtesting, or trading.
 

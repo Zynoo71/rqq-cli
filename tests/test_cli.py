@@ -149,7 +149,7 @@ def test_every_dataset_has_example_and_param_descriptions():
             assert desc.strip().lower() != req.replace("_", " ").lower(), f"{name}:{req} has no 说明"
         assert info["params"]                        # at least one param documented
         for row in info["params"]:                   # every param has REAL guidance, not an echoed name
-            pub = row["param"].lstrip("-")
+            pub = row["param"].removeprefix("--param ").split("=")[0].lstrip("-")
             assert row["说明"].strip().lower() != pub.replace("-", " ").lower(), f"{name}:{pub} has no 说明"
         if spec.category in non_stock:               # example id fits the module, not a stock code
             assert "000001.XSHE" not in info["example"], f"{name} example uses a stock id"
@@ -160,6 +160,25 @@ def test_flag_params_stay_in_sync_with_cli():
     from rqq_cli.datasets import FLAG_PARAMS
 
     assert set(KNOWN_FLAG_DESTS) == set(FLAG_PARAMS)  # drift guard for build_example
+
+
+def test_describe_and_help_show_no_fake_flags():
+    # A param without a dedicated flag must be shown as `--param name=…`, never as
+    # a `--name` flag the parser would reject (e.g. yield-curve's tenor).
+    from rqq_cli.cli import KNOWN_FLAG_DESTS
+    from rqq_cli.datasets import DATASETS, describe_dataset
+    from rqq_cli.reference import build_help_reference
+
+    real_flags = {"--" + dest.replace("_", "-") for dest in KNOWN_FLAG_DESTS}
+    shown = [row["param"] for name in DATASETS for row in describe_dataset(name)["params"]]
+    for module in build_help_reference()["modules"]:
+        for row in module["datasets"]:
+            shown += row["required"] + row["optional"]
+    for param in shown:
+        assert param in real_flags or param.startswith("--param "), param
+
+    tenor = next(p for p in describe_dataset("yield-curve")["params"] if "tenor" in p["param"])
+    assert tenor["param"] == "--param tenor=…"
 
 
 def test_every_example_is_parseable_no_fake_flags():
@@ -505,8 +524,9 @@ def test_help_reference_json_groups_datasets_by_module(capsys):
     rows = [d for m in out["modules"] for d in m["datasets"]]
     price = next(row for row in rows if row["name"] == "price")
     assert price["function"] == "get_price"
-    assert "ids" in price["required"]
-    assert "fields" in price["optional"]
+    assert "--ids" in price["required"]
+    assert "--fields" in price["optional"]
+    assert "--param time_slice=…" in price["optional"]
     assert any("fetch" in row["command"] for row in out["commands"])
 
 
