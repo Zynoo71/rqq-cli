@@ -6,7 +6,7 @@
 
 ## 特性
 
-- **统一入口 `rqq`** —— ~200 个原子数据集，镜像整个 RQData API，按官方模块组织；目录由 rqdatac 签名自动生成，加新接口只加一行、不写函数。
+- **统一入口 `rqq`** —— 200+ 个原子数据集，镜像整个 RQData API，按官方模块组织；目录由 rqdatac 签名自动生成，加新接口只加一行、不写函数。
 - **LLM 友好** —— 默认 markdown 输出；`rqq help` 一次性吐出全部命令、数据集、参数和必填项；报错清晰、退出码一致，便于自我纠正。
 - **原生 license** —— `rqq license` 贴 key 即用，存 `~/.rqq`，不碰环境变量、即时生效、三系统一致。
 - **干净安装** —— 纯 wheel，一行装；零依赖核心 + 可选 `data` extra。
@@ -36,14 +36,15 @@ irm https://raw.githubusercontent.com/Zynoo71/rqq-cli/main/install.ps1 | iex
 
 # A) 全局命令（含取数）
 uv tool install "rqq-cli[data] @ git+https://github.com/Zynoo71/rqq-cli.git"
+#    锁定版本：在 URL 末尾加 @<tag>，如 ...rqq-cli.git@v0.3.0
 
 # B) 仓库开发模式（改代码即时生效）
 git clone https://github.com/Zynoo71/rqq-cli.git && cd rqq-cli && uv sync --extra data
 ```
 
-只跑元数据、不取数：省掉 `[data]` / `--extra data` 即可（核心零运行依赖）。`data` extra 是 rqdatac + pandas，全 wheel，干净安装、无需任何 build 参数。
+只跑元数据、不取数：省掉 `[data]` / `--extra data` 即可（核心零运行依赖）。`data` extra 是 rqdatac + rqdatac-fund + pandas，全 wheel，干净安装、无需任何 build 参数。
 
-从旧的 `rqsdk-quant` 升级时先移除旧工具；`~/.rqq` 中的 License 配置无需迁移：
+从旧的 `rqsdk-quant` 升级：一键脚本会自动移除旧工具；手动安装的先卸载再装。`~/.rqq` 中的 License 配置无需迁移：
 
 ```bash
 uv tool uninstall rqsdk-quant
@@ -55,6 +56,8 @@ uv tool install "rqq-cli[data] @ git+https://github.com/Zynoo71/rqq-cli.git"
 ```bash
 rqq license -l "你的license_key"     # 或 rqq license 交互粘贴；账号密码 "账号:密码" 也行
 rqq license info                     # 查看（已打码）/ rqq license clear 清除
+rqq data info                        # 验证连接：账号与 rqdatac 连接信息
+rqq data quota                       # 查看流量配额用量
 ```
 
 会先验证再存到 `~/.rqq/credentials`（权限 600），取数时自动读取并传给 `rqdatac.init()`，**只需 data extra、不碰环境变量、设完即时生效、不用重启终端**。已配过 `RQDATAC2_CONF` 环境变量的也会被识别。
@@ -67,15 +70,18 @@ rqq data list                        # 列数据集（--category 过滤）
 rqq data describe price              # 看某数据集的参数说明 + 可运行示例
 rqq data list --category fund-mod    # 看某个模块下的数据集
 rqq data get price --ids 000001.XSHE --start 2024-01-02 --end 2024-01-03
+rqq data get yield-curve --start 2024-01-02 --end 2024-01-05 --param tenor=10Y
 ```
 
-默认输出 **markdown**（人和 LLM 都好读）；需要机器解析或落盘时用 `--format json` / `--format csv`，`-o FILE` 写文件。
+常用参数有现成 flag（`--ids` / `--start` / `--end` …）；其余 rqdatac 参数用 `--param KEY=VALUE`（可重复）或 `--params '<json>'` 传入，参数名见 `rqq data describe <dataset>`。
+
+默认输出 **markdown**（人和 LLM 都好读）；终端对齐表格用 `--format table`，需要机器解析或落盘时用 `--format json` / `--format csv`，`-o FILE` 写文件。
 
 **完整数据集与参数参考：`rqq help`**（离线、由 rqdatac 签名自动生成，始终最新）。
 
 ## 覆盖
 
-~200 个原子数据集（`rqq data get <name>`），镜像整个 RQData API，按官方模块组织。`rqq data list --category <slug>` 列某模块，`rqq help` 一次拿全。
+200+ 个原子数据集（`rqq data get <name>`），镜像整个 RQData API，按官方模块组织。`rqq data list --category <slug>` 列某模块，`rqq help` 一次拿全。
 
 ```text
 generic-api       跨品种通用     price / current-snapshot / ticks / trading-dates / id-convert / instruments …
@@ -102,7 +108,12 @@ alternative-data  另类数据       consensus-price / consensus-indicator / cur
 仓库自带一个 Claude skill：`.claude/skills/rqq-data/`。
 
 - 在本仓库用 Claude Code：**自动生效**（项目级 skill）。
-- 全局启用：`cp -r .claude/skills/rqq-data ~/.claude/skills/`。
+- 全局启用：在仓库里 `cp -r .claude/skills/rqq-data ~/.claude/skills/`；没 clone 仓库（如 `uv tool` 安装）直接下载：
+
+  ```bash
+  mkdir -p ~/.claude/skills/rqq-data && curl -fsSL https://raw.githubusercontent.com/Zynoo71/rqq-cli/main/.claude/skills/rqq-data/SKILL.md -o ~/.claude/skills/rqq-data/SKILL.md
+  ```
+
 - 其他 LLM/harness：直接把 `.claude/skills/rqq-data/SKILL.md` 当 system 指令喂进去。
 
 ## 卸载
